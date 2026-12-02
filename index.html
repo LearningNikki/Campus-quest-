@@ -150,10 +150,13 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  let activeNav=null,watchId=null,routeLayer=null,userMarker=null,destMarker=null,routePoints=[],maneuvers=[],routeBusy=false,offRoute=0,voiceOn=true,lastSpeech="",arrived=false;
  const originalOpenPlace=openPlace, originalRenderStats=renderStats, originalAddPoints=addPoints;
  window.openPlace=function(name){
+  const p=places.find(x=>x.name===name);
+  if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){startNavigation(name);return}
   originalOpenPlace(name);
-  const p=places.find(x=>x.name===name),btn=document.querySelector("#placeModal .modal button.btn-primary");
-  if(btn){btn.textContent=p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)?"🧭 Start journey":"📍 GPS location not added yet";btn.disabled=!(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon));btn.onclick=beginModalJourney}
+  const btn=document.querySelector("#placeModal .modal button.btn-primary");
+  if(btn){btn.textContent="📍 GPS location not added yet";btn.disabled=true;btn.onclick=beginModalJourney}
  };
+ window.checkBadges=function(){checkArrivalBadges()};
  window.beginModalJourney=function(){if(!currentPlace)return;const name=currentPlace.name;closeModal();startNavigation(name)};
  window.markExplored=function(){beginModalJourney()};
  window.renderStats=function(){originalRenderStats();const el=document.getElementById("statPlaces");if(el)el.textContent=(state.arrivals||[]).length};
