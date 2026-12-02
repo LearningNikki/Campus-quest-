@@ -186,6 +186,7 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  function updatePosition(pos){
   if(!activeNav||!map)return;const here={lat:pos.coords.latitude,lon:pos.coords.longitude},accuracy=pos.coords.accuracy||999;
   if(userMarker)userMarker.setLatLng([here.lat,here.lon]);else userMarker=L.marker([here.lat,here.lon],{icon:L.divIcon({className:"",html:'<div class="you-dot">🧍</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);
+  map.panTo([here.lat,here.lon],{animate:true,duration:.35});
   if(!routePoints.length){getRoute(here,activeNav.destination);return}
   const near=nearest(here),left=remaining(near.index),el=document.getElementById("navDistance");if(el)el.textContent=distanceText(left);
   document.getElementById("navEta").textContent=timeText(left/1.15);document.getElementById("navAccuracy").textContent="±"+Math.round(accuracy)+" m";
