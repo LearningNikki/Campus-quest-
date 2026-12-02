@@ -46,4 +46,4 @@ This is a functional web prototype. ARCore/3D augmented-reality experiences, ser
 
 The map now includes stand-in coordinates for the seven faculty entries so the map can open around the NSUK main campus and demonstrate faculty selection. These points are estimates informed by public campus-map material and public place listings; they are **not surveyed GPS coordinates**. Confirm each point on site before using it for real turn-by-turn directions, attendance/proximity checks, or safety-critical navigation.
 
-The GitHub Pages workflow enables Pages during deployment and publishes the repository root.
+To publish with GitHub Pages, first open the repository's Settings → Pages and set Build and deployment → Source to GitHub Actions. Then rerun the Pages workflow from the Actions tab; subsequent pushes to `main` deploy automatically.
