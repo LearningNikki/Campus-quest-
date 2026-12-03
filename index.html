@@ -163,7 +163,7 @@ const questions=[
 ];
 const badgeDefs=[{id:"first",name:"First Steps",emoji:"👣",desc:"Learn about your first place."},{id:"quiz",name:"Quiz Rookie",emoji:"🧠",desc:"Win your first quiz."},{id:"scholar",name:"Bright Mind",emoji:"💡",desc:"Earn 50 XP."},{id:"explorer",name:"Campus Explorer",emoji:"🧭",desc:"Learn about 5 places."},{id:"collector",name:"Badge Collector",emoji:"🏆",desc:"Earn 3 badges."},{id:"champion",name:"Quest Champion",emoji:"👑",desc:"Earn 100 XP."}];
 const KEY="campusQuestNSUK_v1";
-let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false;state.arrivals=state.arrivals||[];state.explored=state.explored||[];state.badges=state.badges||[];
+let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false;state.arrivals=state.arrivals||[];state.explored=state.arrivals.slice();state.badges=state.badges||[];
 function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}catch(e){return{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}}
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state));renderStats()}
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
