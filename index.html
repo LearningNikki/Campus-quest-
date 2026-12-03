@@ -48,7 +48,7 @@ body{background:#fff7fc}
 .quest-strip .btn{white-space:nowrap}
 .guide-dock{position:fixed;z-index:900;right:13px;bottom:82px;display:flex;align-items:flex-end;gap:8px;touch-action:none;user-select:none}
 .guide-orb{width:57px;height:57px;border:3px solid white;border-radius:21px;background:linear-gradient(145deg,#ffe1ef,#e7ddff);box-shadow:0 7px 20px #4a286b35;display:grid;place-items:center;font-size:34px;cursor:grab;touch-action:none}
-.guide-orb:active{cursor:grabbing}.guide-hint{background:#38244f;color:white;padding:8px 11px;border-radius:13px 13px 3px 13px;font-size:11px;font-weight:900;box-shadow:0 5px 14px #38244f30}
+.guide-orb:active{cursor:grabbing}.guide-orb{animation:cqBob 2.2s ease-in-out infinite;outline:3px solid #ffffffaa;outline-offset:2px}.nav-mascot{animation:cqBob 2s ease-in-out infinite}.nav-panel .nav-mascot{font-size:40px}.guide-hint{background:#38244f;color:white;padding:8px 11px;border-radius:13px 13px 3px 13px;font-size:11px;font-weight:900;box-shadow:0 5px 14px #38244f30}
 .guide-bubble{position:absolute;right:0;bottom:68px;width:min(270px,calc(100vw - 35px));padding:13px 14px;background:#fff;border:2px solid #eadfff;border-radius:20px;box-shadow:0 12px 35px #39214b30;display:none;color:#493261}
 .guide-bubble.open{display:block;animation:cqPop .18s ease-out}.guide-bubble strong{font:800 16px "Baloo 2"}.guide-bubble p{font-size:12px;line-height:1.45;margin:5px 0 10px;color:#796d8c}
 .guide-bubble button{font-size:12px}.guide-close{float:right;background:#f5efff;color:#6540a5;border-radius:50%;width:25px;height:25px;font-weight:900}
@@ -125,12 +125,12 @@ body{background:#fff7fc}
  <footer class="footer">Made with 💜 for NSUK explorers · Campus Quest · A student project prototype</footer>
 </main>
 </div>
-<div class="modal-back" id="placeModal" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><span class="tag">CAMPUS DISCOVERY</span><button class="close" onclick="closeModal()">×</button></div><div style="font-size:53px;margin-top:12px" id="modalEmoji">🏫</div><h2 id="modalTitle">Place name</h2><p id="modalDescription"></p><div class="map-note" style="border-radius:13px">📌 Location verification: exact on-site GPS coordinates and verified historical references are still required before this place can be used for proximity-triggered navigation.</div><button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:15px" onclick="markExplored()">✨ Mark as learned (+15 XP)</button></div></div>
+<div class="modal-back" id="placeModal" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><span class="tag">CAMPUS DISCOVERY</span><button class="close" onclick="closeModal()">×</button></div><div style="font-size:53px;margin-top:12px" id="modalEmoji">🏫</div><h2 id="modalTitle">Place name</h2><p id="modalDescription"></p><div class="map-note" style="border-radius:13px">📌 Location verification: exact on-site GPS coordinates and verified historical references are still required before this place can be used for proximity-triggered navigation.</div><button class="btn btn-primary" id="discoveryAction" style="width:100%;justify-content:center;margin-top:15px" onclick="markExplored()">🧭 Start journey to unlock discovery</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <div class="guide-dock" id="guideDock" aria-label="Movable Campus Quest guide">
- <div class="guide-bubble" id="guideBubble"><button class="guide-close" id="guideClose" aria-label="Close guide">×</button><strong>Hey, explorer! 🐻💜</strong><p>I'm your little Campus Quest buddy. Drag me anywhere so I don't cover the map. Tap me when you need a reminder of what to do next!</p><button class="btn btn-primary" id="guidePlaces">🏫 Find a faculty</button></div>
- <div class="guide-hint" id="guideHint">Drag me! ✨</div><button class="guide-orb" id="guideOrb" aria-label="Move or open your cartoon guide">🐻</button>
+ <div class="guide-bubble" id="guideBubble"><button class="guide-close" id="guideClose" aria-label="Close guide">×</button><strong>Heyyy, explorer! 🐰💜</strong><p>I'm your little Campus Quest buddy! Drag me anywhere so I don't cover the map. Tap me for your next mission!</p><button class="btn btn-primary" id="guidePlaces">🏫 Find a faculty</button></div>
+ <div class="guide-hint" id="guideHint">Drag me! ✨</div><button class="guide-orb" id="guideOrb" aria-label="Move or open your cartoon guide">🐰</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -163,7 +163,7 @@ const questions=[
 ];
 const badgeDefs=[{id:"first",name:"First Steps",emoji:"👣",desc:"Learn about your first place."},{id:"quiz",name:"Quiz Rookie",emoji:"🧠",desc:"Win your first quiz."},{id:"scholar",name:"Bright Mind",emoji:"💡",desc:"Earn 50 XP."},{id:"explorer",name:"Campus Explorer",emoji:"🧭",desc:"Learn about 5 places."},{id:"collector",name:"Badge Collector",emoji:"🏆",desc:"Earn 3 badges."},{id:"champion",name:"Quest Champion",emoji:"👑",desc:"Earn 100 XP."}];
 const KEY="campusQuestNSUK_v1";
-let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false;
+let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false;state.arrivals=state.arrivals||[];state.explored=state.explored||[];state.badges=state.badges||[];
 function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}catch(e){return{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}}
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state));renderStats()}
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
@@ -174,9 +174,9 @@ function checkBadges(){if(state.explored.length>=1)earn("first");if(state.quizWi
 function showSection(id){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="map")setTimeout(initMap,100);window.scrollTo({top:0,behavior:"smooth"})}
 function placeCard(p){const done=state.explored.includes(p.name);return '<article class="card landmark" style="--tint:'+p.tint+'"><div class="emoji">'+p.emoji+'</div><span class="tag">'+p.type+'</span><h3>'+p.name+'</h3><p>'+p.desc+'</p><button class="btn btn-light open" onclick="openPlace('+JSON.stringify(p.name).replace(/"/g,"&quot;")+')">'+(done?"✓ Learned":"Discover place →")+'</button></article>'}
 function renderPlaces(){document.getElementById("allPlaces").innerHTML=places.map(placeCard).join("");document.getElementById("homePlaces").innerHTML=places.slice(0,3).map(placeCard).join("");document.getElementById("mapDirectory").innerHTML=places.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>'<button class="map-item" style="width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer" onclick="focusPlace('+JSON.stringify(p.name).replace(/"/g,"&quot;")+')"><span>'+p.emoji+'</span><div><strong>'+p.name+'</strong><small>Approximate stand-in pin · Tap to view</small></div></button>').join("")}
-function openPlace(name){currentPlace=places.find(p=>p.name===name);if(!currentPlace)return;document.getElementById("modalEmoji").textContent=currentPlace.emoji;document.getElementById("modalTitle").textContent=currentPlace.name;document.getElementById("modalDescription").textContent=currentPlace.desc+" "+currentPlace.history;document.getElementById("placeModal").classList.add("show")}
+function openPlace(name){currentPlace=places.find(p=>p.name===name);if(!currentPlace)return;const learned=state.explored.includes(currentPlace.name);document.getElementById("modalEmoji").textContent=currentPlace.emoji;document.getElementById("modalTitle").textContent=currentPlace.name;document.getElementById("modalDescription").textContent=learned?currentPlace.desc+" "+currentPlace.history:currentPlace.desc+" Complete the GPS journey and arrive here to unlock this place as learned and receive your discovery reward.";const action=document.getElementById("discoveryAction");if(learned){action.textContent="✓ Discovery already unlocked";action.disabled=true;action.onclick=null}else if(Number.isFinite(currentPlace.lat)&&Number.isFinite(currentPlace.lon)){action.textContent="🧭 Start journey to unlock discovery";action.disabled=false;action.onclick=markExplored}else{action.textContent="📍 GPS coordinates not available";action.disabled=true;action.onclick=null}document.getElementById("placeModal").classList.add("show")}
 function closeModal(){document.getElementById("placeModal").classList.remove("show")}
-function markExplored(){if(!currentPlace)return;if(!state.explored.includes(currentPlace.name)){state.explored.push(currentPlace.name);addPoints(15);toast("Place learned! +15 XP 🎉");}else toast("You've already learned this place!");closeModal();renderPlaces();checkBadges()}
+function markExplored(){if(!currentPlace)return;if(state.explored.includes(currentPlace.name)){toast("You already unlocked this discovery!");closeModal();return}const name=currentPlace.name;if(!Number.isFinite(currentPlace.lat)||!Number.isFinite(currentPlace.lon)){toast("GPS arrival is not available for this place yet.");return}closeModal();startNavigation(name)}
 function renderBadges(){document.getElementById("badgeGrid").innerHTML=badgeDefs.map(b=>{const got=state.badges.includes(b.id);return '<div class="card badge-card '+(got?"":"locked")+'"><div class="badge-art">'+b.emoji+'</div><strong>'+b.name+'</strong><small>'+(got?"Unlocked!":b.desc)+'</small></div>'}).join("")}
 function saveProfile(){const name=document.getElementById("nameInput").value.trim(),email=document.getElementById("emailInput").value.trim();if(!name){toast("Add your explorer name first 😊");return}state.name=name;state.email=email;saveState();toast("Profile saved! Welcome, "+name+" 🎉")}
 function resetProgress(){if(!confirm("Reset your local profile and all Campus Quest progress on this device?"))return;localStorage.removeItem(KEY);state=loadState();renderStats();renderPlaces();toast("Progress reset. Fresh adventure!")}
@@ -201,13 +201,7 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  }
  let activeNav=null,watchId=null,routeLayer=null,userMarker=null,destMarker=null,routePoints=[],maneuvers=[],routeBusy=false,offRoute=0,voiceOn=true,lastSpeech="",arrived=false;
  const originalOpenPlace=openPlace, originalRenderStats=renderStats, originalAddPoints=addPoints;
- window.openPlace=function(name){
-  const p=places.find(x=>x.name===name);
-  if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){startNavigation(name);return}
-  originalOpenPlace(name);
-  const btn=document.querySelector("#placeModal .modal button.btn-primary");
-  if(btn){btn.textContent="📍 GPS location not added yet";btn.disabled=true;btn.onclick=beginModalJourney}
- };
+ window.openPlace=function(name){originalOpenPlace(name)};
  window.checkBadges=function(){checkArrivalBadges()};
  window.beginModalJourney=function(){if(!currentPlace)return;const name=currentPlace.name;closeModal();startNavigation(name)};
  window.markExplored=function(){beginModalJourney()};
@@ -216,7 +210,7 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  window.checkArrivalBadges=function(){if(!state.arrivals)state.arrivals=[];if(state.arrivals.length>=1)earn("first");if(state.quizWins>=1)earn("quiz");if(state.points>=50)earn("scholar");if(state.arrivals.length>=5)earn("explorer");if(state.badges.length>=3)earn("collector");if(state.points>=100)earn("champion")};
  badgeDefs.find(x=>x.id==="first").desc="Arrive at your first destination.";
  badgeDefs.find(x=>x.id==="explorer").desc="Arrive at 5 destinations.";
- function say(msg,speak=true){const el=document.getElementById("navSpeech");if(el)el.textContent=msg;if(speak&&voiceOn&&msg!==lastSpeech&&"speechSynthesis"in window){lastSpeech=msg;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.rate=.96;u.pitch=1.12;speechSynthesis.speak(u)}}
+ function say(msg,speak=true){const el=document.getElementById("navSpeech");if(el)el.textContent=msg;if(speak&&voiceOn&&msg!==lastSpeech&&"speechSynthesis"in window){lastSpeech=msg;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);const voices=speechSynthesis.getVoices();const lively=voices.find(v=>/zira|samantha|aria|jenny|female|woman/i.test(v.name)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(lively)u.voice=lively;u.rate=1.18;u.pitch=1.38;u.volume=1;speechSynthesis.speak(u)}}
  window.toggleNavVoice=function(){voiceOn=!voiceOn;document.getElementById("voiceToggle").textContent=voiceOn?"🔊 Voice on":"🔇 Voice off";if(!voiceOn&&"speechSynthesis"in window)speechSynthesis.cancel();else say("Voice guidance is on. Let's keep going, explorer!")};
  function dist(a,b){const r=6371000,t=x=>x*Math.PI/180,d1=t(b.lat-a.lat),d2=t(b.lon-a.lon),v=Math.sin(d1/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(d2/2)**2;return 2*r*Math.asin(Math.sqrt(v))}
  function distanceText(m){return m<1000?Math.max(5,Math.round(m/5)*5)+" m":(m/1000).toFixed(1)+" km"}
@@ -246,8 +240,8 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
   if(!arrived&&accuracy<=45&&dist(here,activeNav.destination)<=35){
    arrived=true;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
    const p=activeNav.place,fresh=!(state.arrivals||[]).includes(p.name);
-   if(fresh){state.arrivals=state.arrivals||[];state.arrivals.push(p.name);state.points+=30;saveState();checkArrivalBadges();renderStats()}
-   document.getElementById("navMascot").textContent="🥳";document.getElementById("navDistance").textContent="0 m";document.getElementById("navEta").textContent="0 min";
+   if(fresh){state.arrivals=state.arrivals||[];state.arrivals.push(p.name);state.explored=state.explored||[];if(!state.explored.includes(p.name))state.explored.push(p.name);state.points+=30;saveState();checkArrivalBadges();renderStats();renderPlaces()}
+   document.getElementById("navMascot").textContent="🐰🎉";document.getElementById("navDistance").textContent="0 m";document.getElementById("navEta").textContent="0 min";
    say(fresh?"Hooray! You've arrived at "+p.name+"! You earned 30 XP! Amazing exploring! 🎉🏆":"You're back at "+p.name+"! You already collected this arrival reward. Well done! 💜");toast(fresh?"Destination reached! +30 XP 🎉":"You already earned the points for this place!");activeNav=null;return;
   }
   if(accuracy>45)say("Your GPS is a little fuzzy. Keep walking slowly while it gets a better signal.",false);
@@ -256,7 +250,7 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  window.startNavigation=function(name){
   const p=places.find(x=>x.name===name);if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){toast("GPS coordinates have not been added for this place yet.");return}
   if(!navigator.geolocation){toast("GPS is not supported by this browser.");return}window.stopNavigation(false);showSection("map");
-  const panel=document.getElementById("navPanel");panel.classList.add("active");document.getElementById("navMascot").textContent="🦊";document.getElementById("navDistance").textContent="…";document.getElementById("navEta").textContent="…";document.getElementById("navAccuracy").textContent="…";
+  const panel=document.getElementById("navPanel");panel.classList.add("active");document.getElementById("navMascot").textContent="🐰";document.getElementById("navDistance").textContent="…";document.getElementById("navEta").textContent="…";document.getElementById("navAccuracy").textContent="…";
   activeNav={place:p,destination:{lat:p.lat,lon:p.lon}};arrived=false;routePoints=[];maneuvers=[];offRoute=0;lastSpeech="";say("Let's find you! Please allow location access so I can see where we are. 📍");
   setTimeout(()=>{initMap();if(destMarker)map.removeLayer(destMarker);destMarker=L.marker([p.lat,p.lon]).addTo(map).bindPopup("🎯 Destination: "+p.name).openPopup();
    navigator.geolocation.getCurrentPosition(pos=>{if(!activeNav)return;const here={lat:pos.coords.latitude,lon:pos.coords.longitude};if(userMarker)userMarker.setLatLng([here.lat,here.lon]);else userMarker=L.marker([here.lat,here.lon]).addTo(map);map.setView([here.lat,here.lon],17);getRoute(here,activeNav.destination).then(()=>{if(activeNav){updatePosition(pos);watchId=navigator.geolocation.watchPosition(updatePosition,()=>say("GPS signal lost. Check that location is switched on."),{enableHighAccuracy:true,maximumAge:2000,timeout:15000})}})},()=>say("I need your location to guide you. Allow location permission in your browser and try again."),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
