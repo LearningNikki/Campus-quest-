@@ -236,7 +236,7 @@ const findWayStyle=document.createElement('style');findWayStyle.textContent=" .f
    if(!res.ok)throw Error("Route service unavailable");const data=await res.json(),leg=data.trip&&data.trip.legs&&data.trip.legs[0];if(!leg||!leg.shape)throw Error("No walking route found");
    routePoints=decode6(leg.shape);maneuvers=leg.maneuvers||[];if(routeLayer)map.removeLayer(routeLayer);
    routeLayer=L.polyline(routePoints.map(x=>[x.lat,x.lon]),{color:"#7546e8",weight:7,opacity:.9,lineCap:"round"}).addTo(map);map.fitBounds(routeLayer.getBounds().pad(.16));
-   say("Your walking route is ready! About "+distanceText((data.trip.summary.length||0)*1000)+". Let's go! 🦊");lastSpeech="";if(maneuvers[0]&&maneuvers[0].instruction)say(maneuvers[0].instruction);return true;
+   say("Your walking route is ready! About "+distanceText((data.trip.summary.length||0)*1000)+". Let's go, bunny buddy! 🐰");lastSpeech="";if(maneuvers[0]&&maneuvers[0].instruction)say(maneuvers[0].instruction);return true;
   }catch(e){say("I couldn't load a walking route. Check your internet and try again, or follow campus signs. 💛");toast("Walking route unavailable. Please retry.");return false}
   finally{routeBusy=false}
  }
