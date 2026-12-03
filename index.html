@@ -47,8 +47,8 @@ body{background:#fff7fc}
 .quest-copy{min-width:0;flex:1}.quest-copy strong{display:block;font:800 17px "Baloo 2";color:#432b61}.quest-copy small{display:block;color:#796d8c;font-weight:800;line-height:1.35}
 .quest-strip .btn{white-space:nowrap}
 .guide-dock{position:fixed;z-index:900;right:13px;bottom:82px;display:flex;align-items:flex-end;gap:8px;touch-action:none;user-select:none}
-.guide-orb{width:57px;height:57px;border:3px solid white;border-radius:21px;background:linear-gradient(145deg,#ffe1ef,#e7ddff);box-shadow:0 7px 20px #4a286b35;display:grid;place-items:center;font-size:34px;cursor:grab;touch-action:none}
-.guide-orb:active{cursor:grabbing}.guide-orb{animation:cqBob 2.2s ease-in-out infinite;outline:3px solid #ffffffaa;outline-offset:2px}.nav-mascot{animation:cqBob 2s ease-in-out infinite}.nav-panel .nav-mascot{font-size:40px}.guide-hint{background:#38244f;color:white;padding:8px 11px;border-radius:13px 13px 3px 13px;font-size:11px;font-weight:900;box-shadow:0 5px 14px #38244f30}
+.guide-orb{width:57px;height:57px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;font-size:40px;cursor:grab;touch-action:none}
+.guide-orb:active{cursor:grabbing}.guide-orb{animation:cqBob 2.2s ease-in-out infinite;outline:0;outline-offset:0}.nav-mascot{animation:cqBob 2s ease-in-out infinite}.nav-panel .nav-mascot{font-size:40px}.guide-hint{background:#38244f;color:white;padding:8px 11px;border-radius:13px 13px 3px 13px;font-size:11px;font-weight:900;box-shadow:0 5px 14px #38244f30}
 .guide-bubble{position:absolute;right:0;bottom:68px;width:min(270px,calc(100vw - 35px));padding:13px 14px;background:#fff;border:2px solid #eadfff;border-radius:20px;box-shadow:0 12px 35px #39214b30;display:none;color:#493261}
 .guide-bubble.open{display:block;animation:cqPop .18s ease-out}.guide-bubble strong{font:800 16px "Baloo 2"}.guide-bubble p{font-size:12px;line-height:1.45;margin:5px 0 10px;color:#796d8c}
 .guide-bubble button{font-size:12px}.guide-close{float:right;background:#f5efff;color:#6540a5;border-radius:50%;width:25px;height:25px;font-weight:900}
@@ -132,8 +132,8 @@ body{background:#fff7fc}
 <div class="toast" id="toast" role="status"></div>
 
 <div class="guide-dock" id="guideDock" aria-label="Movable Campus Quest guide">
- <div class="guide-bubble" id="guideBubble"><button class="guide-close" id="guideClose" aria-label="Close guide">×</button><strong>Heyyy, explorer! 🐰💜</strong><p>I'm your little Campus Quest buddy! Drag me anywhere so I don't cover the map. Tap me for your next mission!</p><button class="btn btn-primary" id="guidePlaces">🏫 Find a faculty</button></div>
- <div class="guide-hint" id="guideHint">Drag me! ✨</div><button class="guide-orb" id="guideOrb" aria-label="Move or open your cartoon guide">🐰</button>
+ <div class="guide-bubble" id="guideBubble"><button class="guide-close" id="guideClose" aria-label="Close guide">×</button><strong>Heyyy, explorer! 🐰💜</strong><p>I'm your little Campus Quest buddy! You can move me anywhere so I don't cover the map. Tap me for your next mission!</p><button class="btn btn-primary" id="guidePlaces">🏫 Find a faculty</button></div>
+ <button class="guide-orb" id="guideOrb" aria-label="Move or open your cartoon guide">🐰</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -310,10 +310,10 @@ renderStats();renderPlaces();startQuiz();
    dock.style.left=x+'px';dock.style.top=y+'px';
   }
  });
- function endDrag(){if(!dragging)return;dragging=false;if(moved){hint.textContent='Right here! 💜';setTimeout(()=>{hint.textContent='Drag me! ✨'},1800)}}
+ function endDrag(){if(!dragging)return;dragging=false}
  orb.addEventListener('pointerup',endDrag);orb.addEventListener('pointercancel',endDrag);
- orb.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;return}bubble.classList.toggle('open');hint.style.display=bubble.classList.contains('open')?'none':''});
- document.getElementById('guideClose').addEventListener('click',function(){bubble.classList.remove('open');hint.style.display=''});
+ orb.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;return}bubble.classList.toggle('open')});
+ document.getElementById('guideClose').addEventListener('click',function(){bubble.classList.remove('open')});
  document.getElementById('guidePlaces').addEventListener('click',function(){bubble.classList.remove('open');if(typeof showSection==='function')showSection('places')});
  window.addEventListener('resize',function(){if(dock.style.left){dock.style.left=Math.min(parseFloat(dock.style.left)||0,window.innerWidth-dock.offsetWidth-5)+'px';dock.style.top=Math.min(parseFloat(dock.style.top)||0,window.innerHeight-dock.offsetHeight-5)+'px'}});
 })();
