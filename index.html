@@ -208,6 +208,34 @@ function locateMe(){initMap();if(!navigator.geolocation){toast("Location is not 
  if(mapBox&&!document.getElementById("navPanel")){
   const note=mapBox.querySelector(".map-note");
   if(note)note.insertAdjacentHTML("afterend",'<div class="nav-panel" id="navPanel"><div class="nav-head"><div class="nav-mascot" id="navMascot">🐰</div><div class="nav-speech" id="navSpeech">Choose a faculty, then tap Show directions to see the walking time before you start. 🧭</div></div><div class="nav-metrics"><div class="nav-metric"><strong id="navDistance">—</strong><small>DISTANCE</small></div><div class="nav-metric"><strong id="navEta">—</strong><small>WALKING TIME</small></div><div class="nav-metric"><strong id="navAccuracy">—</strong><small>GPS ACCURACY</small></div></div><div class="nav-actions" id="navPreviewActions"><button class="btn btn-primary" id="navStartBtn" onclick="startPendingJourney()" disabled>🧭 Start journey</button><button class="btn btn-light" onclick="closeDirectionsPreview()">✖ Close directions</button></div><div class="nav-actions hidden" id="navActiveActions"><button class="btn btn-light" id="voiceToggle" onclick="toggleNavVoice()">🔊 Voice on</button><button class="btn btn-light" onclick="recenterNav()">📍 Recenter</button><button class="btn btn-primary" onclick="stopNavigation()">✋ End journey</button></div><div class="nav-warning">Demo navigation: faculty pins are approximate, not verified building-door GPS. Keep the map visible, allow location access, and follow campus signs if a route looks incorrect.</div></div>');
+ }
+ let activeNav=null,watchId=null,routeLayer=null,userMarker=null,destMarker=null,routePoints=[],maneuvers=[],routeBusy=false,offRoute=0,voiceOn=true,lastSpeech="",arrived=false;
+ const originalOpenPlace=openPlace, originalRenderStats=renderStats, originalAddPoints=addPoints;
+ window.openPlace=function(name){originalOpenPlace(name)};
+ window.checkBadges=function(){checkArrivalBadges()};
+ window.beginModalJourney=function(){if(!currentPlace)return;const name=currentPlace.name;closeModal();startNavigation(name)};
+ window.markExplored=function(){beginModalJourney()};
+ window.renderStats=function(){originalRenderStats();const el=document.getElementById("statPlaces");if(el)el.textContent=(state.arrivals||[]).length};
+ window.addPoints=function(n){originalAddPoints(n);checkArrivalBadges()};
+ window.checkArrivalBadges=function(){if(!state.arrivals)state.arrivals=[];if(state.arrivals.length>=1)earn("first");if(state.quizWins>=1)earn("quiz");if(state.points>=50)earn("scholar");if(state.arrivals.length>=5)earn("explorer");if(state.badges.length>=3)earn("collector");if(state.points>=100)earn("champion")};
+ badgeDefs.find(x=>x.id==="first").desc="Arrive at your first destination.";
+ badgeDefs.find(x=>x.id==="explorer").desc="Arrive at 5 destinations.";
+ function say(msg,speak=true){const el=document.getElementById("navSpeech");if(el)el.textContent=msg;if(speak&&voiceOn&&msg!==lastSpeech&&"speechSynthesis"in window){lastSpeech=msg;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);const voices=speechSynthesis.getVoices();const lively=voices.find(v=>/zira|samantha|aria|jenny|female|woman/i.test(v.name)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(lively)u.voice=lively;u.rate=1.18;u.pitch=1.38;u.volume=1;speechSynthesis.speak(u)}}
+ window.toggleNavVoice=function(){voiceOn=!voiceOn;document.getElementById("voiceToggle").textContent=voiceOn?"🔊 Voice on":"🔇 Voice off";if(!voiceOn&&"speechSynthesis"in window)speechSynthesis.cancel();else say("Voice guidance is on. Let's keep going, explorer!")};
+ function dist(a,b){const r=6371000,t=x=>x*Math.PI/180,d1=t(b.lat-a.lat),d2=t(b.lon-a.lon),v=Math.sin(d1/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(d2/2)**2;return 2*r*Math.asin(Math.sqrt(v))}
+ function distanceText(m){return m<1000?Math.max(5,Math.round(m/5)*5)+" m":(m/1000).toFixed(1)+" km"}
+ function timeText(sec){const m=Math.max(1,Math.round(sec/60));return m<60?m+" min":Math.floor(m/60)+" hr "+m%60+" min"}
+ function decode6(str){let i=0,lat=0,lon=0,out=[];while(i<str.length){let r=0,sh=0,b;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);r=0;sh=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lon+=(r&1)?~(r>>1):(r>>1);out.push({lat:lat/1e6,lon:lon/1e6})}return out}
+ function nearest(p){let best=Infinity,idx=0;routePoints.forEach((x,i)=>{const d=dist(p,x);if(d<best){best=d;idx=i}});return{distance:best,index:idx}}
+ function remaining(i){let n=0;for(let j=i;j<routePoints.length-1;j++)n+=dist(routePoints[j],routePoints[j+1]);return n}
+ async function getRoute(from,to){
+  if(routeBusy)return false;routeBusy=true;say("I'm finding a walking path for you. One moment! 🗺️");
+  try{
+   const res=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locations:[{lat:from.lat,lon:from.lon},{lat:to.lat,lon:to.lon}],costing:"pedestrian",costing_options:{pedestrian:{walking_speed:5}},units:"kilometers",language:"en-US",directions_options:{units:"kilometers"}})});
+   if(!res.ok)throw Error("Route service unavailable");const data=await res.json(),leg=data.trip&&data.trip.legs&&data.trip.legs[0];if(!leg||!leg.shape)throw Error("No walking route found");
+   routePoints=decode6(leg.shape);maneuvers=leg.maneuvers||[];if(routeLayer)map.removeLayer(routeLayer);
+   routeLayer=L.polyline(routePoints.map(x=>[x.lat,x.lon]),{color:"#7546e8",weight:7,opacity:.9,lineCap:"round"}).addTo(map);map.fitBounds(routeLayer.getBounds().pad(.16));
+   say("Your walking route is ready! About "+distanceText((data.trip.summary.length||0)*1000)+". Let's go! 🦊");lastSpeech="";if(maneuvers[0]&&maneuvers[0].instruction)say(maneuvers[0].instruction);return true;
   }catch(e){say("I couldn't load a walking route. Check your internet and try again, or follow campus signs. 💛");toast("Walking route unavailable. Please retry.");return false}
   finally{routeBusy=false}
  }
