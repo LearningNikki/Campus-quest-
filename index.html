@@ -38,7 +38,7 @@ body{background:#fff7fc}
 .landmark{transition:transform .2s,box-shadow .2s}.landmark:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 12px 0 #8052ef0c,0 18px 30px #6c3fa51c}
 .landmark .emoji{border-radius:22px;box-shadow:inset 0 -4px 0 #00000008}
 .tag{background:#f5edff;color:#7148c3}
-.mapbox,.map-side,.quiz-card,.profile-layout .card{border-radius:25px}
+.mapbox,.map-side,.quiz-card,.profile-layout .card{border-radius:25px}.place-filters{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px}.place-filter{padding:10px 16px;border-radius:99px;background:#fff;border:2px solid #eee5ff;color:#7656a8;font-weight:900}.place-filter.active{background:linear-gradient(110deg,#8052ef,#ec75b6);border-color:transparent;color:#fff;box-shadow:0 5px 14px #8052ef30}
 .nav-panel{box-shadow:0 10px 30px #8052ef20}
 @keyframes cqBob{0%,100%{transform:translateY(0) rotate(5deg)}50%{transform:translateY(-9px) rotate(-4deg)}}
 @keyframes cqTwinkle{0%,100%{transform:scale(.9) rotate(0);opacity:.65}50%{transform:scale(1.2) rotate(15deg);opacity:1}}
@@ -70,13 +70,13 @@ body{background:#fff7fc}
  <section class="hero">
   <h1>Hey explorer! Ready for an adventure? ✨</h1>
   <p>Discover Nasarawa State University, unlock campus stories, answer fun questions and collect your explorer badges. Your campus adventure starts here!</p>
-  <div class="hero-actions"><button class="btn btn-white" onclick="showSection('map')">🗺️ Explore the map</button><button class="btn btn-soft" onclick="showSection('quiz')">🎯 Play a quiz</button></div>
+  <div class="hero-actions"><button class="btn btn-white" onclick="goToSection('places')">✨ Tap to explore</button><button class="btn btn-soft" onclick="goToSection('quiz')">🎯 Play</button></div>
  </section>
 
  <section class="quest-strip" aria-label="Daily campus quest">
   <div class="quest-sticker">🎒</div>
   <div class="quest-copy"><strong>Today's little quest 🌟</strong><small>Pick a faculty, explore its location and collect your first discovery!</small></div>
-  <button class="btn btn-primary" onclick="showSection('places')">Start quest →</button>
+  <button class="btn btn-primary" onclick="goToSection('places')">Start quest →</button>
  </section>
  <section class="stats">
   <div class="stat"><span class="stat-emoji">⭐</span><div><strong id="statPoints">0</strong><small>Total XP</small></div></div>
@@ -95,8 +95,8 @@ body{background:#fff7fc}
  <section class="section active" id="home">
   <div class="section-head"><div><h2>Your next adventure 🌈</h2><p>Little steps, big campus discoveries!</p></div><span class="tag">LEVEL <b id="level">1</b> EXPLORER</span></div>
   <div class="grid">
-   <article class="card landmark" style="--tint:#f1eaff"><div class="emoji">🗺️</div><h3>Explore NSUK</h3><p>Find your way around campus and discover places you may not know yet.</p><button class="btn btn-primary open" onclick="showSection('map')">Let's go →</button></article>
-   <article class="card landmark" style="--tint:#fff0f6"><div class="emoji">🧠</div><h3>Brain power!</h3><p>Test what you know about NSUK with quick and playful quizzes.</p><button class="btn btn-primary open" onclick="showSection('quiz')">Play now →</button></article>
+   <article class="card landmark" style="--tint:#f1eaff"><div class="emoji">🗺️</div><h3>Explore NSUK</h3><p>Find your way around campus and discover places you may not know yet.</p><button class="btn btn-primary open" onclick="goToSection('places')">Tap to explore →</button></article>
+   <article class="card landmark" style="--tint:#fff0f6"><div class="emoji">🧠</div><h3>Brain power!</h3><p>Test what you know about NSUK with quick and playful quizzes.</p><button class="btn btn-primary open" onclick="goToSection('quiz')">Play now →</button></article>
    <article class="card landmark" style="--tint:#e8fff7"><div class="emoji">🏅</div><h3>Collect badges</h3><p>Earn rewards as you learn about the campus and complete challenges.</p><button class="btn btn-primary open" onclick="showSection('badges')">See rewards →</button></article>
   </div>
   <div class="section-head"><div><h2>Popular places 🏫</h2><p>Start with these campus highlights.</p></div><button class="btn btn-light" onclick="showSection('places')">See all</button></div>
@@ -110,9 +110,9 @@ body{background:#fff7fc}
   </div>
  </section>
  <section class="section" id="places">
-  <div class="section-head"><div><h2>Campus places 🏫</h2><p>Choose a place to learn what makes it special.</p></div><span class="tag">NSUK • KEFFI</span></div>
-  <div class="grid" id="allPlaces"></div>
- </section>
+   <div class="section-head"><div><h2>Faculties &amp; places 🏫</h2><p>Choose a faculty or campus place to start your discovery.</p></div><span class="tag">NSUK • KEFFI</span></div>
+   <div class="place-filters" role="group" aria-label="Filter campus places"><button class="place-filter active" data-filter="All" onclick="filterPlaces('All')">🌈 All</button><button class="place-filter" data-filter="Faculty" onclick="filterPlaces('Faculty')">🎓 Faculties</button><button class="place-filter" data-filter="Campus landmark" onclick="filterPlaces('Campus landmark')">📍 Other places</button></div>
+   <div class="grid" id="allPlaces"></div>
  <section class="section" id="quiz">
   <div class="section-head"><div><h2>Quiz zone 🧠</h2><p>Pick the right answer and collect XP!</p></div><span class="tag">+10 XP PER CORRECT ANSWER</span></div>
   <div class="card quiz-card"><div class="quiz-top"><span id="quizCount">QUESTION 1 / 8</span><span>⭐ <b id="quizScore">0</b> XP this round</span></div><div class="progress"><i id="quizProgress"></i></div><div id="quizBody"></div><div class="quiz-foot"><span class="notice" id="quizHint">You've got this, explorer! 💜</span><button class="btn btn-primary" id="nextQuestion" onclick="nextQuestion()" disabled>Next ➜</button></div></div>
@@ -166,7 +166,7 @@ const questions=[
 ];
 const badgeDefs=[{id:"first",name:"First Steps",emoji:"👣",desc:"Learn about your first place."},{id:"quiz",name:"Quiz Rookie",emoji:"🧠",desc:"Win your first quiz."},{id:"scholar",name:"Bright Mind",emoji:"💡",desc:"Earn 50 XP."},{id:"explorer",name:"Campus Explorer",emoji:"🧭",desc:"Learn about 5 places."},{id:"collector",name:"Badge Collector",emoji:"🏆",desc:"Earn 3 badges."},{id:"champion",name:"Quest Champion",emoji:"👑",desc:"Earn 100 XP."}];
 const KEY="campusQuestNSUK_v1";
-let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false;state.arrivals=state.arrivals||[];state.explored=state.arrivals.slice();state.badges=state.badges||[];
+let state=loadState(),currentPlace=null,map=null,mapMarker=null,quizIndex=0,roundScore=0,answered=false,activePlaceFilter="All";state.arrivals=state.arrivals||[];state.explored=state.arrivals.slice();state.badges=state.badges||[];
 function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}catch(e){return{name:"",email:"",points:0,explored:[],badges:[],quizWins:0}}}
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state));renderStats()}
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
@@ -174,9 +174,11 @@ function renderStats(){const n=state.name||"Guest Explorer",level=Math.floor(sta
 function addPoints(n){state.points+=n;saveState();checkBadges()}
 function earn(id){if(!state.badges.includes(id)){state.badges.push(id);saveState();const b=badgeDefs.find(x=>x.id===id);toast("Badge unlocked: "+b.name+" "+b.emoji)}}
 function checkBadges(){if(state.explored.length>=1)earn("first");if(state.quizWins>=1)earn("quiz");if(state.points>=50)earn("scholar");if(state.explored.length>=5)earn("explorer");if(state.badges.length>=3)earn("collector");if(state.points>=100)earn("champion")}
+function goToSection(id){showSection(id);requestAnimationFrame(()=>{const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"})})}
 function showSection(id){const target=document.getElementById(id);if(!target)return;if(id!=="map"){const box=document.querySelector(".mapbox");if(box)box.classList.remove("map-expanded");document.body.classList.remove("map-is-expanded");const expand=document.getElementById("mapExpandBtn");if(expand)expand.textContent="⛶ Expand map"}window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0;document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="map")setTimeout(()=>{initMap();if(map)map.invalidateSize()},140);requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});document.documentElement.scrollTop=0;document.body.scrollTop=0})}
 function placeCard(p){const done=state.explored.includes(p.name);return '<article class="card landmark" style="--tint:'+p.tint+'"><div class="emoji">'+p.emoji+'</div><span class="tag">'+p.type+'</span><h3>'+p.name+'</h3><p>'+p.desc+'</p><button class="btn btn-light open" onclick="openPlace('+JSON.stringify(p.name).replace(/"/g,"&quot;")+')">'+(done?"✓ Learned":"Discover place →")+'</button></article>'}
-function renderPlaces(){document.getElementById("allPlaces").innerHTML=places.map(placeCard).join("");document.getElementById("homePlaces").innerHTML=places.slice(0,3).map(placeCard).join("");document.getElementById("mapDirectory").innerHTML=places.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>'<button class="map-item" type="button" onclick="focusPlace('+JSON.stringify(p.name).replace(/"/g,"&quot;")+')"><span>'+p.emoji+'</span><div><strong>'+p.name+'</strong><small>Tap to zoom to this place ↗</small></div><b class="map-item-arrow">›</b></button>').join("")}
+function filterPlaces(filter){activePlaceFilter=filter;document.querySelectorAll(".place-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));renderPlaces()}
+function renderPlaces(){const visible=activePlaceFilter==="All"?places:places.filter(p=>p.type===activePlaceFilter);document.getElementById("allPlaces").innerHTML=visible.map(placeCard).join("");document.getElementById("homePlaces").innerHTML=places.slice(0,3).map(placeCard).join("");document.getElementById("mapDirectory").innerHTML=places.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>'<button class="map-item" type="button" onclick="focusPlace('+JSON.stringify(p.name).replace(/"/g,"&quot;")+')"><span>'+p.emoji+'</span><div><strong>'+p.name+'</strong><small>Tap to zoom to this place ↗</small></div><b class="map-item-arrow">›</b></button>').join("")}
 function openPlace(name){currentPlace=places.find(p=>p.name===name);if(!currentPlace)return;const learned=state.explored.includes(currentPlace.name);document.getElementById("modalEmoji").textContent=currentPlace.emoji;document.getElementById("modalTitle").textContent=currentPlace.name;document.getElementById("modalDescription").textContent=learned?currentPlace.desc+" "+currentPlace.history:currentPlace.desc+" Complete the GPS journey and arrive here to unlock this place as learned and receive your discovery reward.";const action=document.getElementById("discoveryAction");if(learned){action.textContent="✓ Discovery already unlocked";action.disabled=true;action.onclick=null}else if(Number.isFinite(currentPlace.lat)&&Number.isFinite(currentPlace.lon)){action.textContent="🧭 Start journey to unlock discovery";action.disabled=false;action.onclick=markExplored}else{action.textContent="📍 GPS coordinates not available";action.disabled=true;action.onclick=null}document.getElementById("placeModal").classList.add("show")}
 function closeModal(){document.getElementById("placeModal").classList.remove("show")}
 function markExplored(){if(!currentPlace)return;if(state.explored.includes(currentPlace.name)){toast("You already unlocked this discovery!");closeModal();return}const name=currentPlace.name;if(!Number.isFinite(currentPlace.lat)||!Number.isFinite(currentPlace.lon)){toast("GPS arrival is not available for this place yet.");return}closeModal();startNavigation(name)}
